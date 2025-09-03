@@ -91,20 +91,42 @@ class TrustIDPopup {
     const riskLevel = this.analysisData.riskLevel || 'unknown';
 
     // Update score number
-    document.getElementById('scoreNumber').textContent = score;
+    const scoreElement = document.getElementById('scoreNumber');
+    if (scoreElement) {
+      scoreElement.textContent = Math.round(score);
+    }
 
     // Update progress ring
     const circle = document.querySelector('.progress-ring-circle');
-    const circumference = 2 * Math.PI * 32; // radius = 32
-    const offset = circumference - (score / 100) * circumference;
-    
-    circle.style.strokeDashoffset = offset;
-    circle.style.stroke = this.getScoreColor(score);
+    if (circle) {
+      const radius = circle.r.baseVal.value;
+      const circumference = 2 * Math.PI * radius;
+      const offset = circumference - (score / 100) * circumference;
+      
+      // Set initial styles if not already set
+      circle.style.strokeDasharray = `${circumference} ${circumference}`;
+      circle.style.strokeDashoffset = offset;
+      
+      // Set color based on score
+      if (score >= 80) {
+        circle.style.stroke = '#10B981'; // Green
+      } else if (score >= 50) {
+        circle.style.stroke = '#F59E0B'; // Yellow
+      } else {
+        circle.style.stroke = '#EF4444'; // Red
+      }
+    }
 
-    // Update risk badge
-    const riskBadge = document.getElementById('riskLevel');
-    riskBadge.textContent = riskLevel.charAt(0).toUpperCase() + riskLevel.slice(1) + ' Risk';
-    riskBadge.className = `risk-${riskLevel}`;
+    // Update risk level
+    const riskBadge = document.getElementById('riskBadge');
+    const riskLevelElement = document.getElementById('riskLevel');
+    if (riskBadge && riskLevelElement) {
+      const displayText = riskLevel.charAt(0).toUpperCase() + riskLevel.slice(1) + ' Risk';
+      riskLevelElement.textContent = displayText;
+      
+      // Update risk level styling
+      riskBadge.className = 'risk-badge ' + riskLevel.toLowerCase();
+    }
   }
 
   updateSummary() {
