@@ -1,0 +1,32 @@
+{
+  "name": "trustid-extension",
+  "version": "1.0.0",
+  "description": "Chrome extension for privacy and security analysis of websites",
+  "main": "background.js",
+  "scripts": {
+    "build": "echo 'No build process required for this extension'",
+    "test": "echo 'No tests configured yet'",
+    "lint": "echo 'No linting configured yet'"
+  },
+  "keywords": [
+    "chrome-extension",
+    "privacy",
+    "security",
+    "tracker-detection",
+    "web-security",
+    "manifest-v3"
+  ],
+  "author": "TrustID Team",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/trustid/extension"
+  },
+  "bugs": {
+    "url": "https://github.com/trustid/extension/issues"
+  },
+  "homepage": "https://github.com/trustid/extension#readme",
+  "dependencies": {
+    "sharp": "^0.34.3"
+  }
+}
