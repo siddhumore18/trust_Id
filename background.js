@@ -53,15 +53,38 @@ chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
  * Handle messages from content script and popup
  */
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
+  // Add error handling for extension context invalidation
+  if (chrome.runtime.lastError) {
+    console.error('Runtime error:', chrome.runtime.lastError);
+    return true; // Keep the message channel open for async responses
+  }
   switch (request.action) {
+    case 'getTabId':
+      // Get the current tab ID for the content script
+      chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
+        if (tabs[0]) {
+          sendResponse({ tabId: tabs[0].id });
+        } else {
+          sendResponse({ error: 'No active tab found' });
+        }
+      });
+      return true; // Keep message channel open for async response
+      
     case 'getAnalysis':
       const analysis = tabAnalysis.get(request.tabId) || getDefaultAnalysis();
       sendResponse(analysis);
       break;
       
     case 'updateAnalysis':
-      updateTabAnalysis(sender.tab.id, request.data);
-      sendResponse({ success: true });
+      // Use the tab ID from the message if available, otherwise fall back to sender.tab.id
+      const tabId = request.tabId || sender.tab.id;
+      if (tabId) {
+        updateTabAnalysis(tabId, request.data);
+        sendResponse({ success: true });
+      } else {
+        console.error('No tab ID available for updateAnalysis');
+        sendResponse({ success: false, error: 'No tab ID available' });
+      }
       break;
       
     case 'analyzeCurrentTab':

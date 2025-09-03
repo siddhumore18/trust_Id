@@ -46,13 +46,24 @@
       analyzeSecurityHeaders();
       injectDetectionScript();
       
-      // Send analysis to background script
-      setTimeout(() => {
-        chrome.runtime.sendMessage({
-          action: 'updateAnalysis',
-          data: analysisData
-        });
-      }, 1000);
+      // Get the current tab ID and send analysis to background script
+      chrome.runtime.sendMessage({ action: 'getTabId' }, (response) => {
+        if (chrome.runtime.lastError) {
+          console.error('Error getting tab ID:', chrome.runtime.lastError);
+          return;
+        }
+        
+        const tabId = response && response.tabId;
+        if (tabId) {
+          chrome.runtime.sendMessage({
+            action: 'updateAnalysis',
+            tabId: tabId,
+            data: analysisData
+          });
+        } else {
+          console.error('Could not determine tab ID');
+        }
+      });
       
     } catch (error) {
       console.error('TrustID: Error during analysis:', error);
@@ -341,11 +352,31 @@
     }
   });
 
-  // Initialize analysis when DOM is ready
+  // Enhanced initialization that works on all pages
+  function startAnalysis() {
+    try {
+      // Check if we're in a valid context
+      if (document.contentType && !document.contentType.includes('text/html')) {
+        console.log('TrustID: Not an HTML document, skipping analysis');
+        return;
+      }
+
+      // Use requestIdleCallback if available, otherwise use a small delay
+      if (window.requestIdleCallback) {
+        window.requestIdleCallback(() => initializeAnalysis(), { timeout: 2000 });
+      } else {
+        setTimeout(initializeAnalysis, 500);
+      }
+    } catch (error) {
+      console.error('TrustID: Error in startAnalysis:', error);
+    }
+  }
+
+  // Start analysis when DOM is ready or immediately if already loaded
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initializeAnalysis);
+    document.addEventListener('DOMContentLoaded', startAnalysis);
   } else {
-    initializeAnalysis();
+    startAnalysis();
   }
 
   // Set up mutation observer for dynamic content
